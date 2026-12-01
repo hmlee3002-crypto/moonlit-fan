@@ -4,17 +4,27 @@ A bamboo fan unfolds to reveal Mount Fuji, a vermilion sun, and a branch of plum
 
 <img src="assets/live-preview.gif" width="720" alt="An ASCII folding fan opens from a narrow bundle into a blue and lilac fan printed with Mount Fuji, a red sun, and pink plum blossoms.">
 
-## Run it on your Mac
+## Run the Python animation
 
-The artwork runs in its own macOS window. It uses Swift, AppKit, and Core Text. If your Mac needs the Swift toolchain, run `xcode-select --install` first.
+Moonlit Fan opens its own desktop window. Python calculates every fold and character, NumPy samples the painted paper, and pygame-ce draws the result. Use a desktop Python installation (Python 3.12 is a good choice). Download or clone this repository, open a terminal in its folder, and create the project environment once.
 
-**From Terminal**, download or clone the repository, open its folder, and run the following command.
+**macOS or Linux**
 
 ```sh
-/usr/bin/swift -O MoonlitFan.swift
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python moonlit_fan.py
 ```
 
-**From VS Code**, open the repository folder, select `MoonlitFan.swift`, and press **F5** (or **Run → Start Debugging**). The included **Moonlit Fan** configuration launches the same Swift program.
+**Windows (PowerShell)**
+
+```powershell
+py -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe moonlit_fan.py
+```
+
+**VS Code** — after creating the environment and installing the requirements above, open the repository folder. Open `moonlit_fan.py` and press **F5**. The included launch configuration uses the project's `.venv`. For the editor's **Run Python File** button, install the recommended Python extension, use **Python: Select Interpreter** and choose that same environment.
 
 | In the artwork window | What happens |
 | --- | --- |
@@ -22,10 +32,10 @@ The artwork runs in its own macOS window. It uses Swift, AppKit, and Core Text. 
 | Space | Fold the fan back to its starting pose and play again. |
 | Esc | Close the window. |
 
-With **Reduce Motion** enabled in macOS, the window opens on the finished fan.
+On macOS, the animation respects **Reduce Motion**. On any platform, add `--still` to the Python command to open on the finished fan.
 
 ## Inside the folds
 
 Thirty paper faces pivot around a shared hinge. Each face carries a slice of the same print, so the snowy ridge and branches stay connected as the folds change angle. A 172-column by 78-row grid samples the resulting image. Slashes trace diagonal edges, digits fill the indigo slopes, and small punctuation marks catch the light on the paper.
 
-[Explore the Swift source](MoonlitFan.swift) · [See how the artwork is drawn](HOW_IT_WORKS.md) · [View the flat print](assets/moon-print.png)
+[Explore the Python source](moonlit_fan.py) · [See how the artwork is drawn](HOW_IT_WORKS.md) · [View the flat print](assets/moon-print.png)

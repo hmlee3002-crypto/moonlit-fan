@@ -2,11 +2,14 @@
   "version": "0.2.0",
   "configurations": [
     {
-      "name": "Moonlit Fan",
+      "name": "Moonlit Fan (Python)",
       "type": "node-terminal",
       "request": "launch",
       "cwd": "${workspaceFolder}",
-      "command": "/usr/bin/swift -O MoonlitFan.swift"
+      "command": "./.venv/bin/python moonlit_fan.py",
+      "windows": {
+        "command": ".\\.venv\\Scripts\\python.exe moonlit_fan.py"
+      }
     }
   ]
 }
