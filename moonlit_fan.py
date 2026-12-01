@@ -63,9 +63,11 @@ class Fan:
         self.texture = pygame.surfarray.array3d(paper)
         menlo = Path("/System/Library/Fonts/Menlo.ttc")
         if sys.platform == "darwin" and menlo.exists():
-            self.font = pygame.font.Font(str(menlo), 10)
+            self.font_path = str(menlo)
         else:
-            self.font = pygame.font.SysFont("consolas,dejavusansmono,liberationmono,couriernew", 10)
+            self.font_path = pygame.font.match_font("consolas,dejavusansmono,liberationmono,couriernew")
+        self.font_size = 10
+        self.font = pygame.font.Font(self.font_path, self.font_size)
         angles = np.linspace(-SPREAD, SPREAD, FACES + 1)
         self.flat_edges = OUTER * np.column_stack((np.sin(angles), -np.cos(angles)))
 
@@ -131,7 +133,14 @@ class Fan:
     def glyph(self, char, color):
         return self.font.render(char, True, color)
 
-    def frame(self, t):
+    def frame(self, t, size=(WIDTH, HEIGHT)):
+        # Rasterize type at the final pixel size, including the display's backing scale.
+        width, height = size
+        font_size = max(1, round(10 * min(width / WIDTH, height / HEIGHT)))
+        if self.font_size != font_size:
+            self.font_size = font_size
+            self.font = pygame.font.Font(self.font_path, font_size)
+            self.glyph.cache_clear()
         t = min(1.0, max(0.0, t))
         opening = t * t * (3 - 2 * t)
         sheet, relief = self.swatch(opening, t)
@@ -143,7 +152,7 @@ class Fan:
         dx = np.roll(signal, -1, axis=0) - np.roll(signal, 1, axis=0)
         dy = (np.roll(signal, -1, axis=1) - np.roll(signal, 1, axis=1)) / 1.6
 
-        canvas = pygame.transform.smoothscale(pygame.surfarray.make_surface(relief), (WIDTH, HEIGHT))
+        canvas = pygame.transform.smoothscale(pygame.surfarray.make_surface(relief), size)
         for col, row in zip(*np.nonzero(covered)):
             r, g, b = colors[col, row]
             x = (col + 0.5) * WIDTH / COLS
@@ -179,7 +188,7 @@ class Fan:
             if char != " ":
                 color = tuple(min(255, int(channel * light)) // 4 * 4 for channel in (r, g, b))
                 glyph = self.glyph(char, color)
-                canvas.blit(glyph, glyph.get_rect(center=(round(x), round(y))))
+                canvas.blit(glyph, glyph.get_rect(center=(round(x * width / WIDTH), round(y * height / HEIGHT))))
         return canvas
 
 
@@ -187,8 +196,8 @@ def run(still=False):
     pygame.display.init()
     pygame.font.init()
     try:
-        screen = pygame.display.set_mode((900, 648), pygame.RESIZABLE)
-        pygame.display.set_caption("Moonlit Fan — ASCII Art")
+        window = pygame.Window("Moonlit Fan — ASCII Art", size=(900, 648),
+                               resizable=True, allow_high_dpi=True)
         fan = Fan()
         clock = pygame.time.Clock()
         start = time.perf_counter()
@@ -198,19 +207,27 @@ def run(still=False):
             for event in pygame.event.get():
                 if event.type == pygame.QUIT:
                     return
+                if event.type == pygame.WINDOWEXPOSED:
+                    previous_size = None
                 if event.type == pygame.KEYDOWN:
                     if event.key == pygame.K_ESCAPE:
                         return
                     if event.key == pygame.K_SPACE and not still:
                         start = time.perf_counter()
             t = 1.0 if still else min(1.0, (time.perf_counter() - start) / SECONDS)
+            screen = window.get_surface()
             size = screen.get_size()
             if t != previous_t or size != previous_size:
-                frame = fan.frame(t)
-                bounds = frame.get_rect().fit(screen.get_rect())
+                scale = min(size[0] / WIDTH, size[1] / HEIGHT)
+                bounds = pygame.Rect(0, 0, round(WIDTH * scale), round(HEIGHT * scale))
+                bounds.center = screen.get_rect().center
+                if not bounds.width or not bounds.height:
+                    clock.tick(30)
+                    continue
+                frame = fan.frame(t, bounds.size)
                 screen.fill(BACKGROUND)
-                screen.blit(pygame.transform.smoothscale(frame, bounds.size), bounds)
-                pygame.display.flip()
+                screen.blit(frame, bounds)
+                window.flip()
                 previous_t, previous_size = t, size
             clock.tick(30)
     finally:

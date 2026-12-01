@@ -4,6 +4,8 @@ A bamboo fan unfolds to reveal Mount Fuji, a vermilion sun, and a branch of plum
 
 <img src="assets/live-preview.gif" width="720" alt="An ASCII folding fan opens from a narrow bundle into a blue and lilac fan printed with Mount Fuji, a red sun, and pink plum blossoms.">
 
+[View the unfolded fan at full resolution (1800 × 1296)](assets/unfolded.png)
+
 ## Run the Python animation
 
 Moonlit Fan opens its own desktop window. Python calculates every fold and character, NumPy samples the painted paper, and pygame-ce draws the result. Use a desktop Python installation (Python 3.12 is a good choice). Download or clone this repository, open a terminal in its folder, and create the project environment once.
